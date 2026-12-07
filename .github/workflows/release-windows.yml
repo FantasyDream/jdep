@@ -1,0 +1,169 @@
+name: Release Windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      checkout_ref:
+        description: Git ref to build
+        required: true
+        type: string
+        default: v0.1.0
+      release_tag:
+        description: Existing release tag to receive the Windows assets
+        required: false
+        type: string
+        default: v0.1.0
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-release-${{ github.event.release.tag_name || inputs.release_tag }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+
+jobs:
+  windows-x64:
+    name: Build Windows x64
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.checkout_ref }}
+
+      - name: Set up GraalVM Community
+        uses: graalvm/setup-graalvm@v1.6.11
+        with:
+          java-version: '25'
+          distribution: 'graalvm-community'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          cache: maven
+          native-image-job-reports: 'true'
+
+      - name: Verify toolchain
+        shell: pwsh
+        run: |
+          java -version
+          native-image --version
+          mvn -version
+
+      - name: Build native executable
+        shell: pwsh
+        run: mvn -B clean verify
+
+      - name: Package Windows assets
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          if (-not (Test-Path 'target/jdep.exe')) {
+            throw 'Native build did not produce target/jdep.exe.'
+          }
+
+          $versionOutput = (& .\target\jdep.exe --version | Select-Object -First 1).Trim()
+          if ($versionOutput -match '^jdep\s+(\S+)$') {
+            $version = $Matches[1]
+          } else {
+            throw "Unexpected version output: $versionOutput"
+          }
+
+          $assetBase = "jdep-$version-windows-x64"
+          $dist = Join-Path $PWD 'dist'
+          $packageDir = Join-Path $dist $assetBase
+          New-Item -ItemType Directory -Path $packageDir -Force | Out-Null
+
+          Copy-Item 'target\jdep.exe' (Join-Path $packageDir 'jdep.exe')
+          Copy-Item 'README.md', 'README.en.md', 'LICENSE' $packageDir
+
+          $rawExe = Join-Path $dist "$assetBase.exe"
+          $archive = Join-Path $dist "$assetBase.zip"
+          Copy-Item 'target\jdep.exe' $rawExe
+          Compress-Archive -Path $packageDir -DestinationPath $archive -CompressionLevel Optimal
+
+          $rawHash = (Get-FileHash $rawExe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $archiveHash = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          $checksums = @(
+            "$rawHash  $assetBase.exe",
+            "$archiveHash  $assetBase.zip"
+          )
+          $checksumFile = Join-Path $dist 'SHA256SUMS-windows-x64'
+          [System.IO.File]::WriteAllLines(
+            $checksumFile,
+            $checksums,
+            [System.Text.UTF8Encoding]::new($false)
+          )
+
+          "JDEP_WINDOWS_ASSET_BASE=$assetBase" |
+            Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+          Get-ChildItem $dist -File | Format-Table Name, Length
+          Get-Content $checksumFile
+
+      - name: Verify packaged executable
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $assetBase = $env:JDEP_WINDOWS_ASSET_BASE
+          $exe = Join-Path $PWD "dist\$assetBase.exe"
+          $actualVersion = (& $exe --version | Select-Object -First 1).Trim()
+          if ($actualVersion -ne "jdep $($assetBase.Split('-')[1])") {
+            throw "Unexpected packaged version: $actualVersion"
+          }
+          Write-Host $actualVersion
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: jdep-windows-x64
+          path: |
+            dist/jdep-*-windows-x64.exe
+            dist/jdep-*-windows-x64.zip
+            dist/SHA256SUMS-windows-x64
+          if-no-files-found: error
+
+      - name: Upload assets to GitHub Release
+        if: env.RELEASE_TAG != ''
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          gh release view $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY --json tagName | Out-Null
+          $files = @(Get-ChildItem dist -File | ForEach-Object FullName)
+          gh release upload $env:RELEASE_TAG @files --clobber --repo $env:GITHUB_REPOSITORY
+
+      - name: Verify uploaded release assets
+        if: env.RELEASE_TAG != ''
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $verifyDir = Join-Path $env:RUNNER_TEMP 'jdep-release-verify'
+          New-Item -ItemType Directory -Path $verifyDir -Force | Out-Null
+          gh release download $env:RELEASE_TAG `
+            --repo $env:GITHUB_REPOSITORY `
+            --dir $verifyDir `
+            --pattern '*windows-x64*'
+
+          foreach ($line in Get-Content (Join-Path $verifyDir 'SHA256SUMS-windows-x64')) {
+            if ($line -notmatch '^([0-9a-f]{64})\s+(.+)$') {
+              throw "Malformed checksum line: $line"
+            }
+            $expected = $Matches[1]
+            $fileName = $Matches[2]
+            $actual = (Get-FileHash (Join-Path $verifyDir $fileName) -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actual -ne $expected) {
+              throw "Checksum mismatch for $fileName"
+            }
+          }
+
+          $downloadedExe = Get-ChildItem $verifyDir -Filter '*-windows-x64.exe' |
+            Select-Object -First 1
+          & $downloadedExe.FullName --version
