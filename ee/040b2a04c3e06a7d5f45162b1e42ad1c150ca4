@@ -1,0 +1,30 @@
+scripts/install.sh
+  s_da15034a0cce6f::t_6fc352153a31f5 69
+  s_da15034a0cce6f::t_3afe1a356c3b78 9-10,24-27,29-35,44,51,53,58,62,66-68,70
+  s_da15034a0cce6f::t_0fdc710fb544fc 1-8,11-23,28,36-43,45-50,52,54,56-57,59-61,63-65,71-74
+  s_da15034a0cce6f::t_6186553ed1013b 55
+README.md
+  s_da15034a0cce6f::t_3fd9fa26940e67 9-32,34-37
+  s_da15034a0cce6f::t_caf6c402aab6f5 33
+scripts/install.ps1
+  s_da15034a0cce6f::t_0fdc710fb544fc 1-126
+README.en.md
+  s_da15034a0cce6f::t_3fd9fa26940e67 9-32,34-37
+  s_da15034a0cce6f::t_caf6c402aab6f5 33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ee040b2a04c3e06a7d5f45162b1e42ad1c150ca4",
+  "prompts": {},
+  "sessions": {
+    "s_da15034a0cce6f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25002-1f0d-7d50-a5b6-e6099adac02e",
+        "model": "opencode-go/deepseek-v4.1-flash"
+      },
+      "human_author": "diwen.zhang <diwen.zhang@lkcoffee.com>"
+    }
+  }
+}
