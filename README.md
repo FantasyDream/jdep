@@ -6,7 +6,35 @@ JDep 为 Maven 项目生成 `.dependency/` 目录，让 AI Coding Agent 可以�
 
 JDep 优先使用发布的 `sources.jar`，在源码缺失时尝试用 Vineflower 反编译。它按 Maven 模块生成视图，并在本机缓存中复用依赖源码。Agent 可以用已有的文件读取工具访问该目录。
 
-## 构建与安装
+## 一键安装
+
+macOS（Apple Silicon）：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/FantasyDream/jdep/main/scripts/install.sh | sh
+```
+
+Windows x64（PowerShell）：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/FantasyDream/jdep/main/scripts/install.ps1 | iex"
+```
+
+安装脚本会从最新 GitHub Release 下载对应二进制并校验 SHA-256。macOS 默认安装到 `~/.local/bin/jdep`；Windows 默认安装到 `%LOCALAPPDATA%\JDep\bin\jdep.exe` 并加入用户 `PATH`。若终端仍找不到 `jdep`，重新打开终端；macOS 在安装目录不在 `PATH` 时会输出对应的 `export` 命令。
+
+## 一键配置（可选）
+
+安装后运行：
+
+```bash
+jdep setup
+```
+
+`setup` 会释放内嵌 Maven 扩展，配置 `~/.mavenrc`（Windows 为 `mavenrc_pre.bat`）和全局 Git 忽略。随后可用 `jdep doctor` 检查配置。需要为当前仓库安装 `post-checkout` / `post-merge` 同步钩子时，运行 `jdep setup --git-hook`；已有钩子会被保留，仓库使用自定义 `core.hooksPath` 时会跳过安装。
+
+加载扩展后，`mvn compile`、`test`、`package`、`install` 等开发构建可触发后台增量同步。仅运行 `clean`、部署构建和 CI 构建会跳过。使用 `-Djdep.skip=true` 临时关闭自动同步，或运行 `jdep teardown --keep-cache` 撤销本机配置并保留缓存。
+
+## 从源码构建
 
 原生构建使用 GraalVM CE JDK 25（含 `native-image`）、Maven 3.8+ 和本机 C 工具链。原生 CLI 启动无需 JVM。同步时可能调用 Maven，目标项目应使用它所需的 JDK。随 CLI 分发的 Maven 扩展以 Java 8 字节码编译。
 
@@ -27,17 +55,6 @@ jdep guide
 ```
 
 `sync` 为模块生成 `.dependency/`，`status` 显示源码覆盖情况，`guide` 输出供 Agent 使用的目录约定。可以将 `guide` 的输出加入 `~/.codex/AGENTS.md` 等 Agent 全局规则。默认的 `rg` 搜索会跳过隐藏目录，查依赖时可指定 `.dependency/` 路径。
-
-### 可选的本机自动同步
-
-`jdep setup` 配置本机的 Maven 启动脚本和全局 Git 忽略。`--git-hook` 还尝试安装全局 `post-checkout` 和 `post-merge` 钩子。
-
-```bash
-jdep setup
-jdep doctor
-```
-
-加载扩展后，`mvn compile`、`test`、`package`、`install` 等开发构建可触发后台增量同步。仅运行 `clean`、部署构建和 CI 构建会跳过。使用 `-Djdep.skip=true` 临时关闭自动同步，或运行 `jdep teardown --keep-cache` 撤销本机配置并保留缓存。
 
 ## CLI 命令
 
