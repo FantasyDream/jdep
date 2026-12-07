@@ -390,6 +390,7 @@ flowchart TD
 - **跨平台文件系统**：
   - 统一规范化绝对路径；`Fs.deleteRecursive` 不跟随符号链接深入删除，删除前清除只读属性兼容 Windows；
   - 符号链接支持 macOS/Linux Symlink 与 Windows Symlink / Junction 回退；Maven 启动钩子分平台支持 `~/.mavenrc` 与 `%USERPROFILE%\mavenrc_pre.bat`。
+- **Windows 原生发布**：`.github/workflows/release-windows.yml` 在 `windows-latest` 上使用 GraalVM CE 25 构建 x64 原生可执行文件，生成独立 `.exe`、ZIP 和 LF 校验文件并上传 GitHub Release。该流程验证构建、打包、启动冒烟与附件回下载，不替代 Windows 全链路实机验收。
 
 ---
 

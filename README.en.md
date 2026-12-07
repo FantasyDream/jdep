@@ -32,7 +32,7 @@ jdep guide
 
 Run `jdep setup` to enable background sync after supported Maven builds. This configures your Maven startup script and global Git ignore rules. Run `jdep setup --git-hook` from a repository to install checkout and merge hooks for that repository. JDep preserves existing hooks and skips hook installation when the repository uses a custom `core.hooksPath`. Use `jdep doctor` to check setup and `jdep teardown --keep-cache` to remove the integration while retaining cached sources.
 
-JDep currently supports Maven. The Maven extension targets Java 8, and the CLI targets Java 17 before native compilation. Windows and Linux end-to-end integration still need verification. See the [Chinese README](README.md) for command options and the [design notes](docs/design.md) for architecture and cache layout.
+JDep currently supports Maven. The Maven extension targets Java 8, and the CLI targets Java 17 before native compilation. Windows x64 native binaries are built and released through GitHub Actions and pass a `jdep --version` smoke test on the Windows runner. End-to-end verification of `mavenrc_pre.bat`, junctions, Git hooks, and the full sync flow on Windows, as well as Linux integration, is still pending. See the [Chinese README](README.md) for command options and the [design notes](docs/design.md) for architecture and cache layout.
 
 ## Local diagnostics
 

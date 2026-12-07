@@ -77,7 +77,7 @@ jdep doctor
    - 当本地仓库缺少 POM/BOM/JAR、使用动态/区间版本、传入 `-U`、存在 `.mvn/extensions.xml` 或包含运行时动态占位符时，当前会自动静默回退 `mvn` 权威解析；
    - 部分复杂扩展属性、特殊 `classifier` 变体及极端 Maven 继承边界仍可继续增强。
 5. **跨平台验证与分发能力**：
-   - **Windows / Linux 实机验证与多架构 CI 发布**：Windows 下的 `mavenrc_pre.bat`、Junction 目录链接及 Git Hook 兼容性虽有代码实现，但尚未在 Windows 与 Linux 环境完成端到端实机验证与多平台二进制自动打包；
+   - **Windows x64 原生构建与发布**：GitHub Actions 已在 `windows-latest` 上构建并发布 Windows x64 原生二进制，CI 内通过 `jdep --version` 启动冒烟；Windows 下的 `mavenrc_pre.bat`、Junction 目录链接、Git Hook 及完整 `sync` 流程仍需端到端实机验收。Linux 暂无构建与发布。
 6. **命令行自更新与包管理器分发**：尚未实现 `jdep upgrade` 自更新命令以及 Homebrew / Scoop 安装源。
 
 ## 本地诊断文件
