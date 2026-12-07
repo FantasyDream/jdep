@@ -1,0 +1,23 @@
+README.md
+  s_da15034a0cce6f::t_ad5ffc0bac484f 80
+README.en.md
+  s_da15034a0cce6f::t_ad5ffc0bac484f 35
+docs/design.md
+  s_da15034a0cce6f::t_ad5ffc0bac484f 393
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f57cd38bee3b0a931e892d5b2dc410a85916707c",
+  "prompts": {},
+  "sessions": {
+    "s_da15034a0cce6f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25002-1f0d-7d50-a5b6-e6099adac02e",
+        "model": "opencode-go/deepseek-v4.1-flash"
+      },
+      "human_author": "diwen.zhang <diwen.zhang@lkcoffee.com>"
+    }
+  }
+}
