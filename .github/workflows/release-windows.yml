@@ -93,11 +93,15 @@ jobs:
             "$archiveHash  $assetBase.zip"
           )
           $checksumFile = Join-Path $dist 'SHA256SUMS-windows-x64'
-          [System.IO.File]::WriteAllLines(
+          $checksumText = ($checksums -join "`n") + "`n"
+          [System.IO.File]::WriteAllText(
             $checksumFile,
-            $checksums,
+            $checksumText,
             [System.Text.UTF8Encoding]::new($false)
           )
+          if ([System.IO.File]::ReadAllBytes($checksumFile) -contains 13) {
+            throw 'Checksums must use LF line endings for cross-platform verification.'
+          }
 
           "JDEP_WINDOWS_ASSET_BASE=$assetBase" |
             Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
@@ -152,7 +156,11 @@ jobs:
             --dir $verifyDir `
             --pattern '*windows-x64*'
 
-          foreach ($line in Get-Content (Join-Path $verifyDir 'SHA256SUMS-windows-x64')) {
+          $checksumPath = Join-Path $verifyDir 'SHA256SUMS-windows-x64'
+          if ([System.IO.File]::ReadAllBytes($checksumPath) -contains 13) {
+            throw 'Downloaded checksums contain CR bytes.'
+          }
+          foreach ($line in Get-Content $checksumPath) {
             if ($line -notmatch '^([0-9a-f]{64})\s+(.+)$') {
               throw "Malformed checksum line: $line"
             }
