@@ -1,0 +1,19 @@
+.github/workflows/release-windows.yml
+  s_da15034a0cce6f::t_6721dfd9398725 96-97,99,102-104,159-163
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "dfb37da4bc522785af0deb357fd02aa2e3ea4e6b",
+  "prompts": {},
+  "sessions": {
+    "s_da15034a0cce6f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25002-1f0d-7d50-a5b6-e6099adac02e",
+        "model": "opencode-go/deepseek-v4.1-flash"
+      },
+      "human_author": "diwen.zhang <diwen.zhang@lkcoffee.com>"
+    }
+  }
+}
