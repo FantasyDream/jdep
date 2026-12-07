@@ -1,0 +1,13 @@
+target/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+.DS_Store
+.dependency
+.jdep/
+
+# Local comparison notes contain private project details.
+/docs/jdep对照.md
