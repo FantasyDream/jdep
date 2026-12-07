@@ -1,0 +1,39 @@
+.github/workflows/build.yml
+  s_5dfa82da4b31c4::t_541ef678624bb0 1-23
+.gitignore
+  s_5dfa82da4b31c4::t_850f5a7e0c6a5c 1-13
+jdep-cli/src/main/java/io/jdep/setup/AsyncSyncCoordinator.java
+  s_5dfa82da4b31c4::t_5eb1a4fb77e6b7 1-225
+jdep-maven-ext/src/main/java/io/jdep/ext/FastFingerprint.java
+  s_5dfa82da4b31c4::t_b4eadc5b7ea48f 1-433
+jdep-maven-ext/src/main/java/io/jdep/ext/JdepEventSpy.java
+  s_5dfa82da4b31c4::t_2b578d9c47e997 1-145
+jdep-maven-ext/src/main/java/io/jdep/ext/ReactorScanner.java
+  s_73c52887a20064::t_0a6aeaea5e51b5 1-259
+pom.xml
+  s_5dfa82da4b31c4::t_718bdb9e33b2f1 1-63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f22ba54208e382f32f6bf271dd52ebcc2be4317e",
+  "prompts": {},
+  "sessions": {
+    "s_5dfa82da4b31c4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24337-5054-79c0-bda3-9af50abc84a0",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "diwen.zhang <diwen.zhang@lkcoffee.com>"
+    },
+    "s_73c52887a20064": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "6867be21-4f43-42ed-b1d8-d0a5eb8b8e57",
+        "model": "headless"
+      },
+      "human_author": "diwen.zhang <diwen.zhang@lkcoffee.com>"
+    }
+  }
+}
